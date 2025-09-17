@@ -1,0 +1,59 @@
+﻿@page
+@model SoftwareDesignLab1.Pages.Task4Model
+@{
+Layout = "_Layout";
+}
+
+<h2>Задание 4: Генерация и гистограмма</h2>
+
+<div class="card mb-4 shadow-sm">
+    <div class="card-body">
+        <h4>Условие задания:</h4>
+        <p>
+            Разработать ПС, представленное по правилам хорошего стиля
+            программирования. Сгенерировать две последовательности по 40 случайных вещественных чисел с равномерным распределением в диапазоне [1,5].
+            Полученные последовательности расположить в одном массиве по возрастанию.
+            Вычислить среднее значение, дисперсию и построить гистограмму, разделив диапазон на 10 равных интервалов.
+        </p>
+    </div>
+</div>
+
+<form method="post">
+    <button type="submit" class="btn btn-success mb-3">Сгенерировать данные</button>
+</form>
+
+@if (Model.AllNumbers.Count > 0)
+{
+<div class="alert alert-info">
+    <p><b>Отсортированный массив:</b> @string.Join(", ", Model.AllNumbers.Select(n => n.ToString("N2")))</p>
+    <p><b>Среднее значение:</b> @Model.Mean.ToString("N2")</p>
+    <p><b>Дисперсия:</b> @Model.Variance.ToString("N4")</p>
+</div>
+
+<canvas id="histChart" width="600" height="300"></canvas>
+
+<!-- Подключаем Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const ctx = document.getElementById("histChart").getContext("2d");
+    const data = {
+        labels: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Labels)),
+        datasets: [{
+            label: 'Частоты',
+            data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Frequencies)),
+            backgroundColor: 'rgba(54, 162, 235, 0.6)',
+            borderColor: 'rgba(54, 162, 235, 1)',
+            borderWidth: 1
+        }]
+    };
+
+    const options = {
+        responsive: true,
+        scales: {
+            y: { beginAtZero: true, precision:0 }
+        }
+    };
+
+    new Chart(ctx, { type: 'bar', data: data, options: options });
+</script>
+}

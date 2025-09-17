@@ -1,0 +1,58 @@
+﻿@page
+@model Task2Model
+@{
+Layout = "_Layout";
+}
+
+<h2>Задание 2: Элементы, встречающиеся дважды</h2>
+
+<div class="card mb-4 shadow-sm">
+    <div class="card-body">
+        <h4>Условие задания:</h4>
+        <p>Используя метод восходящей разработки провести поэтапное проектирование
+            ПС, реализующей следующую задачу:  Дан список, состоящий из целых чисел. Написать и протестировать
+            функцию, которая из заданного списка формирует новый список, состоящий только из
+            элементов, дважды входящих в первый список.</p>
+
+        <h4>Метод разработки:</h4>
+        <p>Восходящая разработка (начиная с написания функции обработки данных и далее к интерфейсу).</p>
+
+        <h5>Пример:</h5>
+        <p>
+            Ввод: <i>1,2,3,4,5</i><br />
+            Результат: <i>2, 4</i>.
+        </p>
+    </div>
+</div>
+
+<form method="post" class="mb-3">
+    <div class="mb-2">
+        <label>Введите список чисел через запятую:</label>
+        <input type="text" name="NumbersInput" class="form-control"
+               value="@Model.NumbersInput"
+               pattern="^(-?\d+)(,-?\d+)*$"
+               title="Введите целые числа через запятую (например: 1,2,-3,4)"
+               required />
+    </div>
+    <button type="submit" class="btn btn-primary">Обработать</button>
+</form>
+
+@if (Model.OriginalNumbers.Count > 0)
+{
+<div class="alert alert-secondary">
+    Исходный список: @string.Join(", ", Model.OriginalNumbers)
+</div>
+}
+
+@if (Model.Result.Count > 0)
+{
+<div class="alert alert-info">
+    Элементы, встречающиеся дважды: @string.Join(", ", Model.Result)
+</div>
+}
+else if (Model.OriginalNumbers.Count > 0)
+{
+<div class="alert alert-warning">
+    В списке нет элементов, встречающихся ровно дважды.
+</div>
+}

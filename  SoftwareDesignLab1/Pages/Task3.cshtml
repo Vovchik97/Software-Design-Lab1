@@ -1,0 +1,103 @@
+﻿@page
+@model Task3Model
+@{
+Layout = "_Layout";
+}
+
+<h2>Задание 3: Построение параллелограмма</h2>
+
+<div class="card mb-4 shadow-sm">
+    <div class="card-body">
+        <h4>Условие задания:</h4>
+        <p>Используя метод нисходящей разработки провести проектирование ПС.
+            Предусмотреть ввод параметров, перерисовку объекта при изменении параметров.
+            Подготовить П- и С-документацию ПС. Построить параллелограмм по сторонам <b>a</b>, <b>b</b> и углу <b>A</b> (в градусах) между ними.</p>
+
+        <h4>Метод разработки:</h4>
+        <p>Нисходящая разработка: от общей задачи построения фигуры к вычислению координат и отрисовке.</p>
+
+        <h5>Пособие пользователя (П-документация):</h5>
+        <p>
+            Введите значения сторон <b>a</b> и <b>b</b>, а также угол <b>A</b> между ними.<br />
+            После нажатия кнопки программа построит параллелограмм на холсте.<br />
+            Убедитесь, что стороны больше 0, а угол находится в диапазоне от 1 до 179 градусов.
+        </p>
+
+        <h5>Системная документация (С-документация):</h5>
+        <p>
+            Основной метод <code>OnPost()</code> выполняет следующие шаги:<br />
+            • Проверяет корректность ввода (стороны > 0, угол ∈ (0;180))<br />
+            • Преобразует угол из градусов в радианы<br />
+            • Рассчитывает компоненты вектора b (по x и y)<br />
+            • Вычисляет ширину и высоту параллелограмма<br />
+            • Автоматически масштабирует и центрирует фигуру на холсте<br />
+            • Формирует список координат вершин в правильном порядке<br />
+            • Отправляет данные в JavaScript для отрисовки<br />
+            Атрибуты качества: стабильность, корректность отображения, надежность при невалидных данных.
+        </p>
+    </div>
+</div>
+
+<form method="post" class="mb-3">
+    <div class="mb-2">
+        <label>Сторона A:</label>
+        <input type="text" name="A" class="form-control" required
+               value="@Model.A" placeholder="Введите положительное число" />
+    </div>
+    <div class="mb-2">
+        <label>Сторона B:</label>
+        <input type="text" name="B" class="form-control" required
+               value="@Model.B" placeholder="Введите положительное число" />
+    </div>
+    <div class="mb-2">
+        <label>Угол A (градусы):</label>
+        <input type="text" name="Angle" class="form-control" required
+               value="@Model.Angle" placeholder="Введите угол от 1 до 179" />
+    </div>
+    <button type="submit" class="btn btn-primary">Построить</button>
+</form>
+
+<canvas id="parCanvas" width="400" height="300" style="border:1px solid #ccc"></canvas>
+
+@if (Model.Points != null && Model.Points.Count == 4)
+{
+<script>
+    const ctx = document.getElementById("parCanvas").getContext("2d");
+    ctx.clearRect(0, 0, 400, 300);
+
+    const pts = [
+        {x: @Model.Points[0].x.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            y: @Model.Points[0].y.ToString(System.Globalization.CultureInfo.InvariantCulture)},
+        {x: @Model.Points[1].x.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            y: @Model.Points[1].y.ToString(System.Globalization.CultureInfo.InvariantCulture)},
+        {x: @Model.Points[2].x.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            y: @Model.Points[2].y.ToString(System.Globalization.CultureInfo.InvariantCulture)},
+        {x: @Model.Points[3].x.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            y: @Model.Points[3].y.ToString(System.Globalization.CultureInfo.InvariantCulture)}
+    ];
+
+    // Рисуем параллелограмм
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y);
+    ctx.lineTo(pts[1].x, pts[1].y);
+    ctx.lineTo(pts[2].x, pts[2].y);
+    ctx.lineTo(pts[3].x, pts[3].y);
+    ctx.closePath();
+    ctx.fillStyle = "rgba(173, 216, 230, 0.5)";
+    ctx.fill();
+    ctx.strokeStyle = "blue";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.fillStyle = "black";
+    ctx.font = "14px Arial";
+
+    const midA = {x: (pts[0].x + pts[1].x)/2, y: (pts[0].y + pts[1].y)/2};
+    ctx.fillText("a = " + @Model.ParsedA.ToString(System.Globalization.CultureInfo.InvariantCulture), midA.x + 5, midA.y - 5);
+
+    const midB = {x: (pts[0].x + pts[3].x)/2, y: (pts[0].y + pts[3].y)/2};
+    ctx.fillText("b = " + @Model.ParsedB.ToString(System.Globalization.CultureInfo.InvariantCulture), midB.x - 30, midB.y);
+
+    ctx.fillText("∠A = " + @Model.ParsedAngle.ToString(System.Globalization.CultureInfo.InvariantCulture) + "°", pts[0].x + 5, pts[0].y + 15);
+</script>
+}
